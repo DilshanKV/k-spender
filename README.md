@@ -6,9 +6,10 @@ Track daily expenses and split shared costs with friends. Everything is stored o
 
 1. Sign in to GitHub and create a new **public** repository named `k-spender`.
 2. On the repository page, choose **uploading an existing file** (or **Add file > Upload files**).
-3. Drag in all the files from this folder, not the folder itself and not the zip. Choose **Commit changes**.
+3. Drag in everything from this folder, including the `about` folder, not the folder itself and not the zip. Choose **Commit changes**.
 4. Open **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
 5. Wait a minute or two. The app is at `https://YOUR-USERNAME.github.io/k-spender/`.
+6. The page that explains the app is at `https://YOUR-USERNAME.github.io/k-spender/about/`. Share this one with new people.
 
 ## Install it
 
