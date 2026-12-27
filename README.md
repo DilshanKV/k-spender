@@ -1,0 +1,27 @@
+# K-Spender
+
+Track daily expenses and split shared costs with friends. Everything is stored on your own device.
+
+## Put it online with GitHub Pages
+
+1. Sign in to GitHub and create a new **public** repository named `k-spender`.
+2. On the repository page, choose **uploading an existing file** (or **Add file > Upload files**).
+3. Drag in all the files from this folder, not the folder itself and not the zip. Choose **Commit changes**.
+4. Open **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
+5. Wait a minute or two. The app is at `https://YOUR-USERNAME.github.io/k-spender/`.
+
+## Install it
+
+- **Android:** open the address in Chrome, then **Settings > Install app** inside K-Spender, or the Chrome menu > **Add to Home screen**.
+- **iPhone:** open the address in Safari, tap **Share**, then **Add to Home Screen**.
+- **Windows or Mac:** open the address in Chrome or Edge and use the install icon in the address bar.
+
+## Move your data
+
+In the app you use now: **Settings > Save backup**. In the installed app: **Settings > Restore backup**.
+
+Never upload a backup file to this repository. It is public, so anyone could read it.
+
+## Update the app later
+
+Upload the new `index.html` over the old one. The installed app picks it up the next time it opens online. Your data stays.
