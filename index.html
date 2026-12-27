@@ -384,6 +384,13 @@ dialog form{padding:18px 20px calc(16px + env(safe-area-inset-bottom));gap:18px}
 .pad{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px}
 .pad button{height:50px;border-radius:16px;font-size:1.5rem;font-weight:700;text-align:center;display:grid;place-items:center;touch-action:manipulation;user-select:none}
 .pad button:active{background:var(--sunk)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.datef{position:relative;display:flex;align-items:center;gap:8px;overflow:hidden;cursor:pointer}
+.datef span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.datef.none span{color:var(--muted)}
+.datef svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.datef input{position:absolute;inset:0;width:100%;min-width:0;max-width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none}
+@media (max-width:350px){.datef svg{display:none}}.two{align-items:end}
+.datef:focus-within{outline:3px solid var(--signal);outline-offset:1px}
 .plist{border:1px solid var(--line);border-radius:18px;padding:6px;background:var(--surface);background:color-mix(in srgb,var(--raise) 50%,var(--surface));box-shadow:0 16px 40px rgb(0 0 0 / .5)}
 .plist .chip span{background:none;border-radius:12px;gap:12px;padding:7px 10px;min-height:50px}
 .plist .chip span[data-i]::before{content:attr(data-i);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:.95rem;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--surface))}
@@ -847,12 +854,19 @@ function sheet(title,body,{ok="Save",danger=false,del,onOk,init,cls="",foot="",p
   if(del)$(".del",d).onclick=()=>{if(del()!==false)d.close()};
   $("form",d).onsubmit=e=>{e.preventDefault();const m=onOk?.(d);if(m)$(".err",d).textContent=m;else d.close()};
   d.addEventListener("input",()=>$(".err",d).textContent="");
-  init?.(d);amtInit(d,pad);d.showModal();
+  init?.(d);amtInit(d,pad);dateBoxes(d);d.showModal();
   const a=$("[data-auto]",d);if(a)a.focus();
   return d;
 }
 // Number keys for phones, shown while the amount is being typed so the phone keyboard stays away.
 const fits=CSS.supports("field-sizing","content");
+// Phones draw date boxes in their own size, so there the app draws the box and the phone only opens its calendar.
+function dateBoxes(d){
+  if(!matchMedia("(pointer:coarse)").matches)return;
+  $$("input.in[type=date]",d).forEach(i=>{const b=document.createElement("div");b.className="in datef";b.innerHTML=`<span aria-hidden="true"></span>${svg(P.cal)}`;i.before(b);i.className="";b.append(i);
+    const u=()=>{const ok=validDate(i.value);b.classList.toggle("none",!ok);$("span",b).textContent=ok?dt(i.value,{day:"numeric",month:"short",year:"numeric"}):"No date"};
+    ["input","change","blur"].forEach(e=>i.addEventListener(e,u));i.addEventListener("click",()=>{try{i.showPicker()}catch{}});u()});
+}
 const touch=()=>matchMedia("(pointer:coarse)").matches&&innerWidth<640;
 const PAD=`<div class="pad">${["1","2","3","4","5","6","7","8","9",".","0","back"].map(k=>`<button type="button" tabindex="-1" data-key="${k}" aria-label="${k==="back"?"Delete":k==="."?"Point":k}">${k==="back"?svg(P.back):k}</button>`).join("")}</div>`;
 function amtInit(d,pad){
