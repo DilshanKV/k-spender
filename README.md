@@ -23,6 +23,10 @@ In the app you use now: **Settings > Save backup**. In the installed app: **Sett
 
 Never upload a backup file to this repository. It is public, so anyone could read it.
 
+## Visit counter
+
+Opens are counted with GoatCounter (`kodehouse.goatcounter.com`). `count.js` is an unchanged copy of its script, under the ISC license. Expenses, names and groups are never sent. To leave out your own device: **Settings > Visit counter** in the app.
+
 ## Update the app later
 
-Upload the new `index.html` over the old one. The installed app picks it up the next time it opens online. Your data stays.
+Upload all the new files over the old ones. The installed app picks it up the next time it opens online. Your data stays.
