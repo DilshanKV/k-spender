@@ -449,7 +449,7 @@ dialog form{padding:18px 20px calc(16px + env(safe-area-inset-bottom));gap:18px}
 .home~.columns .sheet>:first-child{margin-top:0}
 .plain{margin-top:22px}.plain .cap{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;color:var(--fg2)}.plain .cap strong{color:var(--fg)}
 .plain .chart{height:128px;margin-top:10px}.plain .bars{border-bottom:0}.plain .stack i{background:var(--fg2)!important;background:color-mix(in srgb,var(--fg) 30%,transparent)!important;border-radius:8px}.plain .on .stack i{background:var(--signal)!important}
-.quiet{color:var(--muted);font-size:.9rem;padding:2px 18px;margin:0}
+.pcard.zero>strong{color:var(--muted);font-weight:600}.later{font-size:1rem;margin:26px 0 0}
 .small.warn{color:var(--bad)}
 .hg{text-align:right;flex:none;max-width:45%}.hg small{display:block;font-size:.78rem}.hg b{font-weight:800}
 .exp .seg{margin-top:10px}.exp .period{margin:8px -12px 0}
@@ -475,7 +475,7 @@ dialog form{padding:18px 20px calc(16px + env(safe-area-inset-bottom));gap:18px}
 @media (hover:hover){.pcard:hover,.cards .row:hover,.up:hover,.only:hover{background:var(--sunk);background:color-mix(in srgb,var(--ink) 7%,var(--surface))}}
 .pcard:active,.cards .row:active{background:var(--sunk)}
 @media (max-width:959px){#nav [data-k=t-more]{display:none}}
-@media (min-width:960px){.hero.home .iconb{display:none}.exp .seg{width:380px}.exp .period{max-width:420px}.quiet{align-self:center}.cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+@media (min-width:960px){.hero.home .iconb{display:none}.exp .seg{width:380px}.exp .period{max-width:420px}.cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
 .check input[type=radio]{width:22px;height:22px;accent-color:var(--brand);flex:none}.check:has(input[name=how]){align-items:flex-start;padding:6px 0}
 .gbtns{display:flex;gap:8px}.gbtns .btn{display:inline-flex;align-items:center;gap:7px}.gbtns svg{width:19px;height:19px}
 @media (max-width:350px){.gbtns .btn{padding-inline:12px;font-size:.92rem}}
@@ -788,16 +788,16 @@ function vExpenses(){
   const none=`<p class="empty">No ${ui.cat?esc(catOf(ui.cat).name)+" ":""}expenses here. Tap + to add one.</p>`;
   if(ui.mode==="chart")h+=`<div class="hero panel">${chart(all)}</div>${total&&!ui.cat?`<div style="margin-top:16px">${legend(totals(list),"filter",ui.cat)}</div>`:""}`;
   else if(ui.mode==="cat")h+=total?`<div class="list" style="margin-top:14px">${catRows(totals(list),total,"catIn",null)}</div>`:none;
-  else if(!list.length)h+=none;
-  else if(ui.view==="day")h+=`<div class="cards">${newest(list).map(e=>exRow(e)).join("")}</div><p class="muted small hint">Tap an expense to change or delete it.</p>`;
+  else if(ui.view==="day")h+=list.length?`<div class="cards">${newest(list).map(e=>exRow(e)).join("")}</div><p class="muted small hint">Tap an expense to change or delete it.</p>`:none;
   else{
-    const yr=ui.view==="year",keyed={};list.forEach(e=>(keyed[yr?e.date.slice(0,7):e.date]??=[]).push(e));const ks=Object.keys(keyed).sort().reverse(),top=Math.max(...ks.map(k=>amtOf(keyed[k])));
-    // Days (or months) with no spending since my first entry sit between the cards as one quiet line.
-    const first=every.reduce((m,e)=>e.date<m?e.date:m,t),cutK=d=>yr?d.slice(0,7):d,next=k=>yr?stepMonth(k,1):addD(k,1),lo=cutK(first>a?first:a),hi=cutK(b<t?b:t),quiet={};
-    if(!ui.cat){let run=[];for(let k=lo;k<=hi;k=next(k)){if(keyed[k]){if(run.length)quiet[k]=run;run=[]}else run.push(k)}if(run.length)quiet.end=run}
-    const label=x=>yr?dt(x+"-01",{month:"long"}):dt(x,{day:"numeric",month:"short"}),none2=q=>q?`<p class="quiet">${q.length>1?`${esc(label(q[0]))} to ${esc(label(q[q.length-1]))}`:esc(yr?label(q[0]):dayName(q[0]))}: nothing spent</p>`:"";
-    h+=`<div class="cards">${none2(quiet.end)}${ks.map(k=>{const l=keyed[k],v=amtOf(l),by=totals(l),at=yr?k+"-01":k,name=yr?dt(at,{month:"long"}):dayName(k);
-      return`<button class="pcard" data-act="drill" data-at="${at}" data-to="${yr?"month":"day"}" data-k="p-${k}"><span class="grow"><strong>${esc(name)}</strong><span class="muted small">${l.length} ${l.length>1?"expenses":"expense"}</span></span><strong class="num">${fmt(v)}</strong>${svg(P.right)}<span class="mix" aria-hidden="true"><span style="width:${v/top*100}%">${S.cats.filter(c=>by[c.id]).map(c=>`<i style="flex:${by[c.id]} 0 0;background:var(--k${c.col??9})"></i>`).join("")}</span></span></button>${none2(quiet[k])}`}).join("")}</div>`;
+    // Every date of the week or month, or every month of the year, has a card, with or without expenses.
+    // Newest first; dates still to come go at the end, so today stays on top. With one category chosen, only the matches show.
+    const yr=ui.view==="year",cut=d=>yr?d.slice(0,7):d,keyed={},every2=[];list.forEach(e=>(keyed[cut(e.date)]??=[]).push(e));
+    for(let k=cut(a);k<=cut(b);k=yr?stepMonth(k,1):addD(k,1))if(!ui.cat||keyed[k])every2.push(k);
+    const nowK=cut(t),past=every2.filter(k=>k<=nowK).reverse(),later=every2.filter(k=>k>nowK),top=Math.max(1,...Object.values(keyed).map(amtOf));
+    const card=k=>{const l=keyed[k]||[],v=amtOf(l),by=totals(l),at=yr?k+"-01":k,name=yr?dt(at,{month:"long"}):dayName(k);
+      return`<button class="pcard${l.length?"":" zero"}" data-act="drill" data-at="${at}" data-to="${yr?"month":"day"}" data-k="p-${k}"><span class="grow"><strong>${esc(name)}</strong><span class="muted small">${l.length?`${l.length} ${l.length>1?"expenses":"expense"}`:"No expenses"}</span></span><strong class="num">${fmt(v)}</strong>${svg(P.right)}${l.length?`<span class="mix" aria-hidden="true"><span style="width:${v/top*100}%">${S.cats.filter(c=>by[c.id]).map(c=>`<i style="flex:${by[c.id]} 0 0;background:var(--k${c.col??9})"></i>`).join("")}</span></span>`:""}</button>`};
+    h+=every2.length?`${past.length?`<div class="cards">${past.map(card).join("")}</div>`:""}${later.length?`${past.length?`<h2 class="later">Later this ${ui.view}</h2>`:""}<div class="cards">${later.map(card).join("")}</div>`:""}`:none;
   }
   return h+"</div>";
 }
