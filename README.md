@@ -27,6 +27,15 @@ Never upload a backup file to this repository. It is public, so anyone could rea
 
 Opens are counted with GoatCounter (`kodehouse.goatcounter.com`). `count.js` is an unchanged copy of its script, under the ISC license. Expenses, names and groups are never sent. To leave out your own device: **Settings > Visit counter** in the app.
 
-## Update the app later
+## Change the app
 
-Upload all the new files over the old ones. The installed app picks it up the next time it opens online. Your data stays.
+Edit `src/app.html` (the app) or `src/about.html` (the overview page), then run:
+
+```
+python tools/build.py
+python tests/run_all.py
+```
+
+Do not edit `index.html` or `about/index.html` by hand. They are made by the build, and the browser blocks them if they are changed. More in `CLAUDE.md`.
+
+Then commit and push, or upload the changed files. The installed app picks up the change the next time it opens online. Your data stays.

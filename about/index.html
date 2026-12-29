@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9+pmcneu+Y284FSZAF1lsw6mfwQkjS4TH6hxOqdA8C0=' 'sha256-AyOJpIat2t8c8ir0oc4Irygv1cVneuymme2PfH1O0tg='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://kodehouse.goatcounter.com; connect-src 'self' https://kodehouse.goatcounter.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="K-Spender is a free app for tracking daily expenses and splitting shared costs with friends. No account needed.">
 <meta name="theme-color" content="#FFC72C">
@@ -150,7 +151,7 @@ section{padding:clamp(72px,10vw,128px) 0 0}
       <ul class="pts">
         <li><b>From the year down to one day</b><span>Open a month, then a day, to see each expense. Switch between a list, a chart and categories.</span></li>
         <li><b>Search</b><span>Find an expense by its note, category or amount.</span></li>
-        <li><b>Categories you control</b><span>Add your own, rename them, change the colour or delete them.</span></li>
+        <li><b>Categories you control</b><span>Add, rename or delete them, and add sub categories such as Lunch and Dinner under Food. See where the money goes at a glance.</span></li>
         <li><b>Your currency</b><span>Pick a default, and add others for trips.</span></li>
       </ul>
     </div>
@@ -161,7 +162,7 @@ section{padding:clamp(72px,10vw,128px) 0 0}
 <section id="split"><div class="w">
   <h2>Split a bill and skip the maths</h2>
   <p class="intro">Say who paid and who shared it. K-Spender works out who pays whom. Try it here:</p>
-  <form class="try" id="try" onsubmit="return false">
+  <form class="try" id="try">
     <div>
       <label class="amt"><span>$</span><input id="amt" inputmode="decimal" value="90" maxlength="9" aria-label="Dinner amount" autocomplete="off"></label>
       <fieldset><legend>Who paid for dinner?</legend><div class="pk" id="paid"></div></fieldset>
@@ -259,7 +260,7 @@ section{padding:clamp(72px,10vw,128px) 0 0}
     const base=Math.floor(cents/on.length),extra=cents-base*on.length,owe=on.map((i,k)=>[i,base+(k<extra?1:0)]).filter(x=>x[0]!==p);
     out.innerHTML=owe.length?`<h3>Who pays whom</h3><ul>${owe.map(([i,c])=>`<li><span><b>${names[i]}</b> ${i==="you"?"pay":"pays"} <b>${p==="you"?"you":names[p]}</b></span><b>${money(c)}</b></li>`).join("")}</ul>`:`<p>Nobody owes anything. ${p==="you"?"You":names[p]} paid for ${p==="you"?"yourself":"their own dinner"}.</p>`;
   };
-  $("#try").addEventListener("input",show);show();
+  $("#try").addEventListener("input",show);$("#try").addEventListener("submit",e=>e.preventDefault());show();
 })();
 </script>
 </body>

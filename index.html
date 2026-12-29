@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aKml9oFWvfZLB9RsNE1uz18mg9Zbj3YQALQaHGkDAqY=' 'sha256-BqCEeP5twNX8tA7MwZ4x0z2VkszaSZoEMLmJHw/8ZBw=' 'sha256-ZTVkfcTtZ7a9D2QEMiBraUfnPeOhPGAWP+kmEJH5rLY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://kodehouse.goatcounter.com; connect-src 'self' https://kodehouse.goatcounter.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2F6E">
 <meta name="mobile-web-app-capable" content="yes">
@@ -399,11 +400,23 @@ dialog form{padding:18px 20px calc(16px + env(safe-area-inset-bottom));gap:18px}
 .plist .chip span[data-i]::before{content:attr(data-i);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:.95rem;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--surface))}
 .plist .chip:hover span,.plist .chip input:focus-visible+span,.plist .chip input:checked+span{background:var(--sunk);background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
 /* short phones: keep the categories above the number keys */
+/* sub categories, and the ring on Categories */
+.subs{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 2px;scrollbar-width:none}.subs[hidden]{display:none}.subs::-webkit-scrollbar{display:none}
+.subs .chip,.subs .chipbtn{flex:none}.subs .chip span,.subs .chipbtn{min-height:40px;padding:4px 14px;white-space:nowrap;font-size:.95rem}
+.addsub{justify-content:center}.sublist{display:grid;gap:8px}.sublist:not(:empty){margin-bottom:10px}.subl{display:flex;gap:4px;align-items:center}.subl .in{flex:1;min-width:0}.subnote:empty{display:none}
+.catv{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:20px}.catv .list{margin:0}
+.ringbox{position:relative;width:min(230px,70vw);margin-inline:auto}.ring{display:block;width:100%}.ring circle[data-act]{cursor:pointer}
+.ringt{position:absolute;inset:27%;display:grid;align-content:center;text-align:center;pointer-events:none}.ringt strong{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}.ringt span{color:var(--muted);font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.under{list-style:none;margin:0 0 8px 62px;padding:0;color:var(--muted)}.under li{display:flex;justify-content:space-between;gap:12px;padding:5px 8px 5px 0}
+.subc{grid-template-columns:14px minmax(0,1fr) auto}.subc>span:nth-child(2){overflow-wrap:anywhere}.subc .sw{width:14px;height:14px;border-radius:5px;background:var(--c);grid-row:span 2}
+@media (min-width:960px){.catv{grid-template-columns:260px minmax(0,1fr);align-items:start;gap:36px}}
 @media (max-height:740px) and (max-width:899px){.pad button{height:42px;font-size:1.35rem}.amt{font-size:2.6rem}dialog.full form{gap:12px}}
 @media (max-height:620px) and (max-width:899px){.pad{gap:0 8px}.pad button{height:34px;font-size:1.2rem}.amt{font-size:2.1rem}dialog.full form{gap:8px}dialog.full .cats .tile{width:44px;height:44px;border-radius:14px}dialog.full form>label input[name=note],dialog.full [name=note]{min-height:40px;height:40px}}
 .gtabs button{min-width:0}@media (max-width:350px){.cats .chip span{font-size:.68rem}.gtabs button{font-size:.8rem!important;padding-inline:2px}}
 .dateb{position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 18px;border-radius:18px;background:var(--sunk);font-weight:700}
 .dateb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+/* The browser's own calendar icon, invisible, covers the whole button: inside another site's frame only a click on it opens the calendar. */
+.dateb input::-webkit-calendar-picker-indicator,.datef input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 .dateb:focus-within{outline:3px solid var(--signal);outline-offset:2px}
 .icons .chip input:checked+span{color:var(--ink)}
 .dots{display:flex;flex-wrap:wrap;gap:6px}
@@ -539,7 +552,7 @@ const tile=c=>`<span class="tile" style="--c:var(--k${c.col??9})" aria-hidden="t
 const iconTile=(p,k=9)=>`<span class="tile" style="--c:var(--k${k})" aria-hidden="true">${svg(p)}</span>`;
 const avaCol=i=>`var(--k${[2,0,4,5,6,1,8,7,3][Math.max(i,0)%9]})`;
 const ava=id=>{const i=S.people.findIndex(p=>p.id===id);return`<span class="avatar" style="--c:${avaCol(i)}" aria-hidden="true">${esc([...nameOf(id)][0].toUpperCase())}</span>`};
-const fresh=()=>({v:1,t:0,cur:"Rs",curs:[],cats:[["Food","🍛"],["Groceries","🛒"],["Transport","🚌"],["Fuel","⛽"],["Bills","💡"],["Rent","🏠"],["Health","💊"],["Shopping","👕"],["Fun","🎬"],["Other","📦"]].map(([name,icon],i)=>({id:"c"+i,name,icon,col:i})),ex:[],people:[{id:"me",name:"Me"}],groups:[],loans:[],sample:false});
+const fresh=()=>({v:1,t:0,cur:"Rs",curs:[],cats:[["Food","🍛"],["Groceries","🛒"],["Transport","🚌"],["Fuel","⛽"],["Bills","💡"],["Rent","🏠"],["Health","💊"],["Shopping","👕"],["Fun","🎬"],["Other","📦"]].map(([name,icon],i)=>({id:"c"+i,name,icon,col:i,subs:[]})),ex:[],people:[{id:"me",name:"Me"}],groups:[],loans:[],sample:false});
 // Checks saved or imported data and drops anything that does not make sense.
 function clean(o){
   if(!o||typeof o!=="object"||!Array.isArray(o.cats)||!Array.isArray(o.ex)||!Array.isArray(o.people)||!Array.isArray(o.groups))return null;
@@ -550,10 +563,10 @@ function clean(o){
   const orig=(x,ms)=>{const q=x.o;if(!q||!q.cur||!ok(q.amt)||!(q.rate>0&&isFinite(q.rate)))return null;const n={cur:str(q.cur,6),amt:q.amt,rate:+q.rate};
     for(const k of["payers","split"])if(q[k]&&ms){const w=Object.entries(q[k]);if(!w.every(([p,v])=>ms.has(p)&&ok(v))||sum(w.map(z=>z[1]))!==q.amt)return null;n[k]={...q[k]}}
     if(ms&&(!n.payers||(x.mode==="exact"&&!n.split)))return null;return n};
-  r.cats=o.cats.filter(c=>c&&c.id&&c.name).map(c=>({id:str(c.id,40),name:str(c.name,40),icon:str(c.icon,8)||"📦",col:Number.isInteger(c.col)&&c.col>=0&&c.col<=9?c.col:null})).map((c,i)=>({...c,col:c.col??(/^c\d$/.test(c.id)?+c.id[1]:i%10)}));
+  r.cats=o.cats.filter(c=>c&&c.id&&c.name).map(c=>({id:str(c.id,40),name:str(c.name,40),icon:str(c.icon,8)||"📦",col:Number.isInteger(c.col)&&c.col>=0&&c.col<=9?c.col:null,subs:(Array.isArray(c.subs)?c.subs:[]).filter(x=>x&&x.id&&x.name).map(x=>({id:str(x.id,40),name:str(x.name,40)})).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).slice(0,60)})).map((c,i)=>({...c,col:c.col??(/^c\d$/.test(c.id)?+c.id[1]:i%10)}));
   if(!r.cats.length)return null;
-  const cs=new Set(r.cats.map(c=>c.id)), cat=x=>cs.has(x)?x:r.cats[r.cats.length-1].id;
-  r.ex=o.ex.filter(e=>e&&e.id&&ok(e.amt)&&validDate(e.date)).map(e=>({id:str(e.id,40),amt:e.amt,cat:cat(e.cat),date:e.date,note:str(e.note,120),o:orig(e)}));
+  const cs=new Set(r.cats.map(c=>c.id)), cat=x=>cs.has(x)?x:r.cats[r.cats.length-1].id, subIn=(c,s)=>r.cats.find(x=>x.id===c)?.subs.some(x=>x.id===s)?s:null;
+  r.ex=o.ex.filter(e=>e&&e.id&&ok(e.amt)&&validDate(e.date)).map(e=>({id:str(e.id,40),amt:e.amt,cat:cat(e.cat),sub:subIn(e.cat,e.sub),date:e.date,note:str(e.note,120),o:orig(e)}));
   r.people=o.people.filter(p=>p&&p.id&&p.name).map(p=>({id:str(p.id,40),name:str(p.name,40)}));
   if(!r.people.some(p=>p.id==="me"))r.people.unshift({id:"me",name:"Me"});
   const ps=new Set(r.people.map(p=>p.id));
@@ -566,10 +579,10 @@ function clean(o){
     if(monthly&&!g.who)for(const p of Array.isArray(g.left)?g.left:[])if(ms.has(p)){const d=[...(g.ex||[]).filter(e=>e?.payers?.[p]||e?.split?.[p]),...(g.pays||[]).filter(x=>x?.from===p||x?.to===p),...(g.ins||[]).filter(x=>x?.from===p)].filter(x=>validDate(x.date)).map(x=>monthOf(g,x)).sort().pop();who[p]={"0":true};if(mon(d))who[p][stepMonth(d,1)]=false}
     return {id:str(g.id,40),name:str(g.name,60),members,who,pin:!!g.pin,made:validDate(g.made)?g.made:madeOn(g.id),monthly,fund:!!g.fund,start:Number.isInteger(g.start)&&g.start>=1&&g.start<=28?g.start:1,left:(Array.isArray(g.left)?g.left:[]).filter(m=>ms.has(m)),
       ins:(g.ins||[]).filter(p=>p&&p.id&&ok(p.amt)&&validDate(p.date)&&ms.has(p.from)).map(p=>({id:str(p.id,40),from:p.from,amt:p.amt,date:p.date,mon:mon(p.mon)||p.date.slice(0,7),inc:p.from==="me"&&!!p.inc,cat:cat(p.cat),o:orig(p)})),
-      outs:(g.outs||[]).filter(p=>p&&p.id&&ok(p.amt)&&validDate(p.date)).map(p=>({id:str(p.id,40),desc:str(p.desc,120),amt:p.amt,date:p.date,cat:cat(p.cat),o:orig(p)})),
+      outs:(g.outs||[]).filter(p=>p&&p.id&&ok(p.amt)&&validDate(p.date)).map(p=>({id:str(p.id,40),desc:str(p.desc,120),amt:p.amt,date:p.date,cat:cat(p.cat),sub:subIn(p.cat,p.sub),o:orig(p)})),
       ex:(g.ex||[]).filter(e=>{if(!e||!e.id||!ok(e.amt)||!validDate(e.date)||!["equal","exact","shares"].includes(e.mode)||!e.split)return false;
         const w=Object.entries(e.payers||{[e.payer]:e.amt});if(!w.length||!w.every(([p,v])=>ms.has(p)&&ok(v))||sum(w.map(x=>x[1]))!==e.amt)return false;const k=Object.entries(e.split);return k.length&&k.every(([p,v])=>ms.has(p)&&typeof v==="number"&&isFinite(v)&&v>0)&&(e.mode!=="exact"||sum(k.map(x=>x[1]))===e.amt)})
-        .map(e=>({id:str(e.id,40),desc:str(e.desc,120),amt:e.amt,date:e.date,payers:{...(e.payers||{[e.payer]:e.amt})},mode:e.mode,split:{...e.split},cat:cat(e.cat||e.myCat),inc:"inc" in e?!!e.inc:!!e.myCat,o:orig(e,ms)})),
+        .map(e=>({id:str(e.id,40),desc:str(e.desc,120),amt:e.amt,date:e.date,payers:{...(e.payers||{[e.payer]:e.amt})},mode:e.mode,split:{...e.split},cat:cat(e.cat||e.myCat),sub:subIn(e.cat,e.sub),inc:"inc" in e?!!e.inc:!!e.myCat,o:orig(e,ms)})),
       pays:(g.pays||[]).filter(p=>p&&p.id&&ok(p.amt)&&validDate(p.date)&&ms.has(p.from)&&ms.has(p.to)&&p.from!==p.to).map(p=>({id:str(p.id,40),from:p.from,to:p.to,amt:p.amt,date:p.date,mon:mon(p.mon),o:orig(p)}))};
   });
   // who: the friend; dir: "gave" (I gave them money) or "got" (they gave me money); off: written off to my expenses
@@ -606,7 +619,8 @@ async function useNewerCopy(){
 }
 function commit(fn,msg){const before=JSON.stringify(S);fn();save();render();if(msg)toast(msg,()=>{S=JSON.parse(before);save();render()})}
 
-const catOf=id=>S.cats.find(c=>c.id===id)||{name:"Other",icon:"📦",col:9};
+const catOf=id=>S.cats.find(c=>c.id===id)||{name:"Other",icon:"📦",col:9,subs:[]};
+const subName=e=>catOf(e.cat).subs?.find(x=>x.id===e.sub)?.name||"";
 const nameOf=id=>S.people.find(p=>p.id===id)?.name||"Someone";
 const groupOf=id=>S.groups.find(g=>g.id===id);
 
@@ -674,13 +688,13 @@ function loansOf(who){
 // My own expenses plus my share of group expenses that I chose to include.
 function allEx(){
   const a=S.ex.map(e=>({...e}));
-  S.groups.forEach(g=>g.ex.forEach(e=>{if(!e.inc)return;const v=sharesOf(e).me;if(v)a.push({id:e.id,amt:v,cat:e.cat,date:e.date,note:e.desc,g:g.id,gname:g.name})}));
+  S.groups.forEach(g=>g.ex.forEach(e=>{if(!e.inc)return;const v=sharesOf(e).me;if(v)a.push({id:e.id,amt:v,cat:e.cat,sub:e.sub,date:e.date,note:e.desc,g:g.id,gname:g.name})}));
   S.groups.forEach(g=>g.fund&&(g.ins||[]).forEach(p=>{if(p.inc)a.push({id:p.id,amt:p.amt,cat:p.cat,date:p.date,note:"Common fund",g:g.id,gname:g.name,fin:true})}));
   return a;
 }
 
 /* ---------- periods ---------- */
-const ui={tab:"home",view:"month",at:today(),cat:null,mode:"list",trail:[],q:null,group:null,gcat:null,gday:null,gtab:"overview",lend:null,gmon:today().slice(0,7)};
+const ui={tab:"home",view:"month",at:today(),cat:null,sub:null,mode:"list",trail:[],q:null,group:null,gcat:null,gday:null,gtab:"overview",lend:null,gmon:today().slice(0,7)};
 function range(view,at){
   if(view==="day")return[at,at];
   if(view==="week"){const s=addD(at,-((D(at).getDay()+6)%7));return[s,addD(s,6)]}
@@ -735,8 +749,8 @@ function bars(cols,attrs,pick){
 const NOTHING=`<div class="empty"><strong>Add your first expense</strong>Tap + and enter an amount. You can also look around with made-up data first.<div class="btns"><button class="btn main" data-act="addEx">Add expense</button><button class="btn" data-act="sample">Try sample data</button></div></div>`;
 const totals=l=>{const by={};l.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amt);return by}, amtOf=l=>sum(l.map(e=>e.amt)), within=(l,[a,b])=>l.filter(e=>e.date>=a&&e.date<=b);
 const newest=l=>l.map((e,i)=>({e,i})).sort((x,y)=>y.e.date.localeCompare(x.e.date)||y.i-x.i).map(x=>x.e);
-const exRow=(e,day)=>{const c=catOf(e.cat),sub=[day&&dayName(e.date),(e.note||e.g)&&c.name,e.g&&`${e.fin?"paid into":"your share in"} ${e.gname}`,origText(e)].filter(Boolean).join(", ");
-  return`<button class="row" data-act="${e.fin?"editIn":e.g?"editGx":"editEx"}" data-id="${esc(e.id)}" data-k="e-${esc(e.id)}" ${e.g?`data-g="${esc(e.g)}"`:""}>${tile(c)}<span class="grow"><span>${esc(e.note||c.name)}</span>${sub?`<span class="muted small">${esc(sub)}</span>`:""}</span><span class="num">${fmt(e.amt)}</span></button>`};
+const exRow=(e,day)=>{const c=catOf(e.cat),sn=subName(e),sub=[day&&dayName(e.date),e.note||e.g?c.name+(sn?`: ${sn}`:""):sn&&c.name,e.g&&`${e.fin?"paid into":"your share in"} ${e.gname}`,origText(e)].filter(Boolean).join(", ");
+  return`<button class="row" data-act="${e.fin?"editIn":e.g?"editGx":"editEx"}" data-id="${esc(e.id)}" data-k="e-${esc(e.id)}" ${e.g?`data-g="${esc(e.g)}"`:""}>${tile(c)}<span class="grow"><span>${esc(e.note||sn||c.name)}</span>${sub?`<span class="muted small">${esc(sub)}</span>`:""}</span><span class="num">${fmt(e.amt)}</span></button>`};
 // What needs attention in a group, for its line on Home.
 function groupNote(g){
   const v=viewOf(g,g.monthly?period(g,today()):"all"),f=v.fund;
@@ -769,8 +783,9 @@ function vHome(){
 const periodOf=(v,at)=>{const[a,b]=range(v,at);return v==="day"?dayName(a):v==="week"?dt(a,{day:"numeric",month:"short"})+" to "+dt(b,{day:"numeric",month:"short"}):v==="month"?dt(a,{month:"long",year:"numeric"}):a.slice(0,4)};
 function vExpenses(){
   if(ui.q!==null)return`<div class="wrap"><div class="ghead"><button class="iconb" data-act="find" aria-label="Close search">${svg(P.left)}</button><input class="in" type="search" id="find" value="${esc(ui.q)}" placeholder="Search all expenses" aria-label="Search all expenses" autocomplete="off" style="flex:1;margin-right:12px"></div><div id="found" style="margin-top:14px">${found()}</div></div>`;
-  if(ui.cat&&!S.cats.some(c=>c.id===ui.cat))ui.cat=null;
-  const every=allEx(),all=ui.cat?every.filter(e=>e.cat===ui.cat):every,r=range(ui.view,ui.at),[a,b]=r,t=today(),list=within(all,r),total=amtOf(list),now=a<=t&&t<=b;
+  if(ui.cat&&!S.cats.some(c=>c.id===ui.cat))ui.cat=null;if(!ui.cat||ui.sub&&ui.sub!=="-"&&!catOf(ui.cat).subs.some(x=>x.id===ui.sub))ui.sub=null;
+  const only=ui.cat?catOf(ui.cat).name+(ui.sub?`: ${ui.sub==="-"?"no sub category":catOf(ui.cat).subs.find(x=>x.id===ui.sub).name}`:""):"";
+  const every=allEx(),all=ui.cat?every.filter(e=>e.cat===ui.cat&&(!ui.sub||(e.sub||"-")===ui.sub)):every,r=range(ui.view,ui.at),[a,b]=r,t=today(),list=within(all,r),total=amtOf(list),now=a<=t&&t<=b;
   // Compare like with like: a period still running is compared up to the same day.
   const part=now&&t<b,upto=part?t:b,[pa,pb]=range(ui.view,shift(ui.view,ui.at,-1));let pe=part?addD(pa,gap(a,t)):pb;if(pe>pb)pe=pb;
   const cur=amtOf(within(all,[a,upto])),prev=amtOf(within(all,[pa,pe])),facts=[];
@@ -782,12 +797,12 @@ function vExpenses(){
   <div class="period"><button class="arrow" data-act="move" data-n="-1" data-k="prev" aria-label="Previous ${ui.view}">${svg(P.left)}</button><strong>${esc(periodName())}</strong>${now?"":'<button class="today" data-act="now">Today</button>'}<button class="arrow" data-act="move" data-n="1" data-k="next" aria-label="Next ${ui.view}">${svg(P.right)}</button></div>
   ${up?`<button class="up" data-act="up" data-k="up">${svg(P.left)}Back to ${esc(periodOf(up,ui.at))}</button>`:""}
   <div class="total">${fmt(total)}</div><p class="facts">${facts.join(" ")||(total?"":"Nothing recorded here.")}</p>
-  ${ui.cat?`<button class="only" data-act="filter" data-id="" data-k="only" aria-label="Show all categories">${tile(catOf(ui.cat))}<span>Only ${esc(catOf(ui.cat).name)}</span>${svg(P.x)}</button>`:""}
+  ${ui.cat?`<button class="only" data-act="filter" data-id="" data-k="only" aria-label="${ui.sub?`Show all of ${esc(catOf(ui.cat).name)}`:"Show all categories"}">${tile(catOf(ui.cat))}<span>Only ${esc(only)}</span>${svg(P.x)}</button>`:""}
   <div class="modes2" role="group" aria-label="Show as">${[["list","List"],["chart","Chart"],["cat","Categories"]].map(([k,n])=>`<button data-act="exMode" data-id="${k}" data-k="x-${k}" aria-pressed="${ui.mode===k}">${n}</button>`).join("")}</div>`;
   if(!every.length)return h+NOTHING+"</div>";
-  const none=`<p class="empty">No ${ui.cat?esc(catOf(ui.cat).name)+" ":""}expenses here. Tap + to add one.</p>`;
+  const none=`<p class="empty">No ${ui.cat?esc(catOf(ui.cat).name)+" ":""}expenses here${ui.sub?" for this sub category":""}. Tap + to add one.</p>`;
   if(ui.mode==="chart")h+=`<div class="hero panel">${chart(all)}</div>${total&&!ui.cat?`<div style="margin-top:16px">${legend(totals(list),"filter",ui.cat)}</div>`:""}`;
-  else if(ui.mode==="cat")h+=total?`<div class="list" style="margin-top:14px">${catRows(totals(list),total,"catIn",null)}</div>`:none;
+  else if(ui.mode==="cat")h+=total?catView(list,total):none;
   else if(ui.view==="day")h+=list.length?`<div class="cards">${newest(list).map(e=>exRow(e)).join("")}</div><p class="muted small hint">Tap an expense to change or delete it.</p>`:none;
   else{
     // Every date of the week or month, or every month of the year, has a card, with or without expenses.
@@ -801,10 +816,32 @@ function vExpenses(){
   }
   return h+"</div>";
 }
+// A ring and a list: all categories, or the sub categories of the chosen one.
+function catView(list,total){
+  let items;
+  if(!ui.cat)items=Object.entries(totals(list)).map(([id,v])=>({id,v,name:catOf(id).name,col:`var(--k${catOf(id).col??9})`,act:"catIn"})).sort((a,b)=>b.v-a.v);
+  else{
+    const c=catOf(ui.cat),by={};list.forEach(e=>{const k=e.sub||"-";by[k]=(by[k]||0)+e.amt});
+    // One colour, from strong to light. The ring joins what is small; the list always shows everything.
+    const shade=[100,72,50,34,23,15];
+    items=Object.entries(by).map(([id,v])=>({id,v,name:id==="-"?"No sub category":c.subs.find(x=>x.id===id)?.name||"Other",act:"subIn"})).sort((a,b)=>(a.id==="-")-(b.id==="-")||b.v-a.v);
+    let i=0;items.forEach(x=>x.col=x.id==="-"?"var(--field)":`color-mix(in srgb,var(--k${c.col??9}) ${shade[Math.min(i++,5)]}%,var(--surface))`);
+  }
+  const top=items.reduce((a,b)=>b.v>a.v?b:a),m=top.v,pc=v=>{const p=v/total*100;return p<1?"<1":Math.round(p)};
+  const rows=ui.cat?items.map(x=>`<button class="cat subc" data-act="subIn" data-id="${esc(x.id)}" data-k="s-${esc(x.id)}"><span class="sw" style="--c:${x.col}"></span><span>${esc(x.name)}</span><span class="num"><strong>${fmt(x.v)}</strong> <span class="muted small">${pc(x.v)}%</span></span><span class="track"><i style="width:${x.v/m*100}%;--c:${x.col}"></i></span></button>`).join(""):catRows(totals(list),total,"catIn",null);
+  const hint=ui.cat&&items.length===1&&items[0].id==="-"?`<p class="muted small hint">Pick a sub category when you add an expense, and it shows here.</p>`:"";
+  return`<div class="catv"><div class="ringbox">${ring(items,total,top.name,pc(m))}</div><div class="list">${rows}</div></div>${hint}`;
+}
+function ring(items,total,name,pct){
+  const R=78,L=2*Math.PI*R,big=[],rest=[];items.forEach(x=>(big.length<7&&x.v/total>=.025?big:rest).push(x));
+  if(rest.length)big.push(rest.length===1?rest[0]:{v:sum(rest.map(x=>x.v)),name:`${rest.length} smaller ones`,col:"var(--field)"});
+  let at=0;const gap=big.length>1?3:0,arcs=big.map(x=>{const n=x.v/total*L,h=`<circle cx="100" cy="100" r="${R}" fill="none" stroke-width="30" style="stroke:${x.col}" stroke-dasharray="${Math.max(n-gap,1).toFixed(2)} ${L.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}" ${x.act?`data-act="${x.act}" data-id="${esc(x.id)}"`:""}><title>${esc(x.name)}: ${esc(fmt(x.v))}</title></circle>`;at+=n;return h}).join("");
+  return`<svg class="ring" viewBox="0 0 200 200" role="img" aria-label="${esc(big.map(x=>`${x.name} ${Math.round(x.v/total*100)}%`).join(", "))}"><g transform="rotate(-90 100 100)">${arcs}</g></svg><div class="ringt" aria-hidden="true"><strong>${pct}%</strong><span>${esc(name)}</span></div>`;
+}
 // Finds words in the note, category or group, or an amount, across all dates.
 function found(){
   const q=ui.q.trim().toLowerCase();if(!q)return'<p class="empty">Type a note, a category, a group or an amount.</p>';
-  const w=q.split(/\s+/),l=newest(allEx().filter(e=>{const x=[e.note,catOf(e.cat).name,e.gname,num(e.amt),e.amt/100].join(" ").toLowerCase();return w.every(k=>x.includes(k))}));
+  const w=q.split(/\s+/),l=newest(allEx().filter(e=>{const x=[e.note,catOf(e.cat).name,subName(e),e.gname,num(e.amt),e.amt/100].join(" ").toLowerCase();return w.every(k=>x.includes(k))}));
   return l.length?`<div class="head"><span class="muted">${l.length} found</span><strong class="num">${fmt(amtOf(l))}</strong></div><div class="cards">${l.slice(0,100).map(e=>exRow(e,1)).join("")}</div>${l.length>100?'<p class="muted small hint">Showing the newest 100. Type more to narrow it down.</p>':""}`:'<p class="empty">Nothing found. Try a shorter word.</p>';
 }
 // Everything others owe me and I owe others, from groups and loans, for the two cards on Home.
@@ -834,7 +871,9 @@ function vSplit(){
   return `<div class="wrap"><h1>Split</h1>
   <section class="block"><div class="head"><h2>Groups</h2><div class="gbtns"><button class="btn" data-act="restore" data-k="gimp" aria-label="Import a group file" title="Import a group file">${svg('<path d="M12 4v11M8 11.500l4 4 4-4M5 14v6h14v-6"/>')}Import</button><button class="btn main" data-act="addGroup">New group</button></div></div>${S.groups.length?groupCards():'<div class="list"><div class="empty"><strong>Share a cost with friends</strong>Create a group for a trip, a house or a dinner. Add what each person paid and see who owes whom.</div></div>'}</section></div>`;
 }
-const catRows=(by,total,act,on)=>{const cs=Object.entries(by).sort((x,y)=>y[1]-x[1]),m=cs[0]?.[1]||1;return cs.map(([id,v])=>{const c=catOf(id),p=v/total*100;return`<button class="cat" data-act="${act}" data-id="${esc(id)}" data-k="c-${esc(id)}" aria-pressed="${on===id}">${tile(c)}<span>${esc(c.name)}</span><span class="num"><strong>${fmt(v)}</strong> <span class="muted small">${p<1?"<1":Math.round(p)}%</span></span><span class="track"><i style="width:${v/m*100}%;--c:var(--k${c.col??9})"></i></span></button>`}).join("")};
+const catRows=(by,total,act,on,under="")=>{const cs=Object.entries(by).sort((x,y)=>y[1]-x[1]),m=cs[0]?.[1]||1;return cs.map(([id,v])=>{const c=catOf(id),p=v/total*100;return`<button class="cat" data-act="${act}" data-id="${esc(id)}" data-k="c-${esc(id)}" aria-pressed="${on===id}">${tile(c)}<span>${esc(c.name)}</span><span class="num"><strong>${fmt(v)}</strong> <span class="muted small">${p<1?"<1":Math.round(p)}%</span></span><span class="track"><i style="width:${v/m*100}%;--c:var(--k${c.col??9})"></i></span></button>${on===id?under:""}`}).join("")};
+// Plain lines with what each sub category came to, shown under the chosen category of a group.
+const subLines=l=>{const by={};l.forEach(e=>{const k=subName(e);by[k]=(by[k]||0)+e.amt});return Object.keys(by).some(Boolean)?`<ul class="under">${Object.entries(by).sort((a,b)=>!a[0]-!b[0]||b[1]-a[1]).map(([n,v])=>`<li><span>${esc(n||"No sub category")}</span><span class="num">${fmt(v)}</span></li>`).join("")}</ul>`:""};
 const legend=(by,act,on)=>`<div class="legs">${Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([id,v])=>{const c=catOf(id);return`<button class="leg" data-act="${act}" data-id="${esc(id)}" data-k="c-${esc(id)}" aria-pressed="${on===id}"><i style="--c:var(--k${c.col??9})"></i><span class="grow">${esc(c.name)}</span><strong class="num">${num(v)}</strong></button>`}).join("")}</div>`;
 // Bars cover the group's own dates: days for a short trip, months or years for a long-running group.
 function groupCols(all,list,g){
@@ -858,7 +897,7 @@ function vGroup(g){
   B.who=`<section class="block"><div class="head"><h2>${g.monthly&&!v.all?"In this month":"Members"}</h2>${g.monthly&&!v.all?'<button class="btn" data-act="monthPeople">People this month</button>':'<button class="btn" data-act="editGroup">Change</button>'}</div><div class="list">${on.map(m=>`<div class="row">${ava(m)}<span class="grow"><span>${esc(nameOf(m))}</span></span></div>`).join("")||'<p class="empty">Nobody</p>'}</div>${gone.length?`<p class="muted small" style="margin-top:8px">Not in it now: ${gone.map(m=>esc(nameOf(m))).join(", ")}</p>`:""}</section>`;
   B.table=any?`<section class="block"><div class="head"><h2>${fund?"Shared buying":"Summary"}</h2><span class="muted">Total <strong class="num">${fmt(v.shared)}</strong></span></div><div class="list scroll"><table class="sum"><thead><tr><th scope="col">Person</th><th scope="col">Paid</th><th scope="col">Share</th><th scope="col">Balance</th></tr></thead><tbody>${v.members.map(m=>`<tr><th scope="row">${esc(nameOf(m))}</th><td class="num">${num(b[m].paid)}</td><td class="num">${num(b[m].share)}</td><td class="num ${b[m].net>0?"good":b[m].net<0?"bad":""}">${b[m].net>0?"<small>gets </small>":b[m].net<0?"<small>owes </small>":""}${num(b[m].net)}</td></tr>`).join("")}</tbody></table></div>${v.pays.length?'<p class="muted small" style="margin-top:8px">Balance already counts the payments recorded under Expenses.</p>':""}</section>`:"";
   const row=(act,id,ico,t,sub,amt)=>`<button class="row" data-act="${act}" data-g="${esc(g.id)}" data-id="${esc(id)}">${ico}<span class="grow"><span>${esc(t)}</span><span class="muted small">${esc(sub)}</span></span><span class="num">${fmt(amt)}</span></button>`,tail=x=>x.o?". "+origText(x):"",newest=a=>a.map((x,i)=>({...x,i})).sort((x,y)=>y.d.localeCompare(x.d)||y.i-x.i).map(x=>x.h).join("");
-  const exRow=e=>({d:e.date,h:row("editGx",e.id,tile(catOf(e.cat)),e.desc,`${dayName(e.date)}. ${e.fund?"Paid from the common fund":paidText(e)+", for "+(forAll(g,e)?"everyone":Object.keys(e.split).map(nameOf).join(", "))}${tail(e)}`,e.amt)}),
+  const exRow=e=>({d:e.date,h:row("editGx",e.id,tile(catOf(e.cat)),e.desc,`${dayName(e.date)}. ${subName(e)?subName(e)+". ":""}${e.fund?"Paid from the common fund":paidText(e)+", for "+(forAll(g,e)?"everyone":Object.keys(e.split).map(nameOf).join(", "))}${tail(e)}`,e.amt)}),
     inRow=p=>({d:p.date,h:row("editIn",p.id,iconTile(P.purse,1),`${nameOf(p.from)} paid into the fund`,`${dayName(p.date)}. ${g.monthly?"For "+monthName(g,monthOf(g,p)):"Fund money"}${tail(p)}`,p.amt)});
   // --- fund
   if(fund){
@@ -883,7 +922,7 @@ function vGroup(g){
     const inCat=spent.filter(e=>!ui.gcat||e.cat===ui.gcat),cols=spent.length?groupCols(spent,inCat,g):[],col=cols.find(c=>c.on&&c.v);if(!col)ui.gday=null;
     const inDay=e=>!ui.gday||cols.key(e.date)===ui.gday,by={};spent.filter(inDay).forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amt);
     const shown=inCat.filter(inDay),st=sum(shown.map(e=>e.amt)),filtered=ui.gcat||ui.gday;
-    B.spend=spent.length?`<section class="block"><h2 class="sr">Where the money went</h2><div class="hero panel"><div class="total">${fmt(st)}</div><p class="facts">${ui.gcat?esc(catOf(ui.gcat).name):fund?"Shared buying and the fund":"All categories"}${col?", "+esc(col.full):""}</p>${bars(cols,c=>`data-act="gday" data-id="${c.key}" aria-pressed="${!!c.on}"`,!!ui.gday)}</div><div class="list" style="margin-top:12px">${catRows(by,sum(Object.values(by)),"gcat",ui.gcat)}</div></section>`:"";
+    B.spend=spent.length?`<section class="block"><h2 class="sr">Where the money went</h2><div class="hero panel"><div class="total">${fmt(st)}</div><p class="facts">${ui.gcat?esc(catOf(ui.gcat).name):fund?"Shared buying and the fund":"All categories"}${col?", "+esc(col.full):""}</p>${bars(cols,c=>`data-act="gday" data-id="${c.key}" aria-pressed="${!!c.on}"`,!!ui.gday)}</div><div class="list" style="margin-top:12px">${catRows(by,sum(Object.values(by)),"gcat",ui.gcat,ui.gcat?subLines(inCat.filter(inDay)):"")}</div></section>`:"";
     const items=newest([...shown.map(exRow),...(filtered?[]:v.pays).map(p=>({d:p.date,h:row("editPay",p.id,iconTile(P.swap,2),`${nameOf(p.from)} paid back ${nameOf(p.to)}`,`${dayName(p.date)}. ${g.monthly?"For "+monthName(g,monthOf(g,p)):"Payment"}${tail(p)}`,p.amt)})),...(filtered||!fund?[]:fund.ins).map(inRow)]);
     B.items=`<section class="block"><div class="head"><h2>${filtered?esc([ui.gcat&&catOf(ui.gcat).name,col?.full].filter(Boolean).join(", ")):"Expenses and payments"}</h2>${filtered?'<button class="link" data-act="gclear">Show all</button>':""}</div><div class="list">${items||`<p class="empty">Nothing recorded in ${esc(v.label||"this group")} yet.</p>`}</div></section>`;
   }
@@ -923,7 +962,7 @@ function vFriends(){
   <div class="list" style="margin-top:14px">${fr.length?fr.map(p=>{const n=S.groups.filter(x=>x.members.includes(p.id)).length;return`<button class="row" data-act="editFriend" data-id="${esc(p.id)}">${ava(p.id)}<span class="grow">${esc(p.name)}</span><span class="muted small">${n?n+(n>1?" groups":" group"):"No groups"}</span></button>`}).join(""):'<p class="empty">Add the people you share costs with, then put them in a group.</p>'}</div></div>`;
 }
 function vCats(){
-  return `<div class="wrap"><div class="ghead"><button class="iconb" data-act="tab" data-id="more" aria-label="Settings">${svg(P.left)}</button><h1>Categories</h1><span style="padding-right:12px"><button class="btn main" data-act="addCat">New category</button></span></div><div class="list" style="margin-top:14px">${S.cats.map(c=>{const n=uses(c.id);return`<button class="row" data-act="editCat" data-id="${esc(c.id)}">${tile(c)}<span class="grow">${esc(c.name)}</span><span class="muted small">${n?n+(n>1?" expenses":" expense"):"Not used"}</span></button>`}).join("")}</div><p class="muted small" style="margin-top:10px">Select a category to rename it, change its icon or colour, or delete it.</p></div>`;
+  return `<div class="wrap"><div class="ghead"><button class="iconb" data-act="tab" data-id="more" aria-label="Settings">${svg(P.left)}</button><h1>Categories</h1><span style="padding-right:12px"><button class="btn main" data-act="addCat">New category</button></span></div><div class="list" style="margin-top:14px">${S.cats.map(c=>{const n=uses(c.id);return`<button class="row" data-act="editCat" data-id="${esc(c.id)}">${tile(c)}<span class="grow"><span>${esc(c.name)}</span>${c.subs.length?`<span class="muted small">${esc(c.subs.slice(0,3).map(s=>s.name).join(", "))}${c.subs.length>3?` +${c.subs.length-3} more`:""}</span>`:""}</span><span class="muted small">${n?n+(n>1?" expenses":" expense"):"Not used"}</span></button>`}).join("")}</div><p class="muted small" style="margin-top:10px">Tap a category to rename it, change its icon or colour, manage its sub categories, or delete it.</p></div>`;
 }
 function vMore(){
   return `<div class="wrap"><div class="ghead"><button class="iconb phone" data-act="tab" data-id="home" aria-label="Home">${svg(P.left)}</button><h1>Settings</h1></div>
@@ -1015,15 +1054,30 @@ function curForm(c,done){
 const dateF=v=>field("Date","date",v,'type="date" required');
 const catTile=(c,name,on,x)=>`<label class="chip ${x?"xtra":""}"><input type="radio" name="${name}" value="${esc(c.id)}" ${on?"checked":""}><span>${tile(c)}${esc(c.name)}</span></label>`;
 let CAT_TOP=4;
-function catPick(sel,name="cat"){
+function catPick(sel,sub,subs=true){const name="cat";
   const n={},from=addD(today(),-90);S.ex.forEach(e=>{if(e.date>=from)n[e.cat]=(n[e.cat]||0)+1});S.groups.forEach(g=>g.ex.forEach(e=>{if(e.date>=from)n[e.cat]=(n[e.cat]||0)+1}));
   const l=S.cats.map((c,i)=>({c,i})).sort((a,b)=>(n[b.c.id]||0)-(n[a.c.id]||0)||a.i-b.i).map(x=>x.c),i=l.findIndex(c=>c.id===sel);if(i>=CAT_TOP)l.splice(CAT_TOP-1,0,...l.splice(i,1));
-  return`<div class="cats ${l.length<=CAT_TOP?"all":""}">${l.map((c,k)=>catTile(c,name,c.id===sel,k>=CAT_TOP)).join("")}<button type="button" class="moreb" data-more>${iconTile(P.dots)}More</button><button type="button" class="newcat">${iconTile(P.plus)}New</button></div>`;
+  return`<div class="cats ${l.length<=CAT_TOP?"all":""}">${l.map((c,k)=>catTile(c,name,c.id===sel,k>=CAT_TOP)).join("")}<button type="button" class="moreb" data-more>${iconTile(P.dots)}More</button><button type="button" class="newcat">${iconTile(P.plus)}New</button></div>${subs?`<div class="subs" data-sub="${esc(sub||"")}" role="group" aria-label="Sub category"></div>`:""}`;
+}
+// The chosen category's sub categories, as one line of buttons. Tapping the chosen one again clears it.
+function subInit(d){
+  const box=$(".subs",d);if(!box)return;let shown=null;
+  const draw=on=>{const id=val(d,"cat"),c=S.cats.find(x=>x.id===id);shown=id;box.hidden=!c;if(!c)return;
+    box.innerHTML=c.subs.map(s=>`<label class="chip"><input type="checkbox" name="sub" value="${esc(s.id)}" ${s.id===on?"checked":""}><span>${esc(s.name)}</span></label>`).join("")+`<button type="button" class="chipbtn">+ ${c.subs.length?"New":"Sub category"}</button>`;
+    $(".chipbtn",box).onclick=()=>subForm(c.id,s=>draw(s))};
+  draw(box.dataset.sub);
+  d.addEventListener("input",e=>{if(e.target.name==="cat"&&val(d,"cat")!==shown)draw("");if(e.target.name==="sub"&&e.target.checked)$$("[name=sub]",box).forEach(i=>i.checked=i===e.target)});
+}
+const subVal=(d,cat)=>{const s=$("[name=sub]:checked",d)?.value;return catOf(cat).subs?.some(x=>x.id===s)?s:null};
+function subForm(cat,done){
+  const c=catOf(cat);sheet(`New sub category in ${c.name}`,field("Name","sname","",'maxlength="40" data-auto placeholder="Lunch"'),{ok:"Add sub category",onOk:d=>{const name=val(d,"sname"),id=uid();if(!name)return"Enter a name.";
+    if(c.subs.some(x=>x.name.toLowerCase()===name.toLowerCase()))return`${c.name} already has a sub category with that name.`;
+    commit(()=>{const x=catOf(cat);x.subs=[...x.subs,{id,name}]},"Sub category added");done?.(id)}});
 }
 const val=(d,n)=>($(`[name="${n}"]:checked`,d)||$(`[name="${n}"]:not([type=radio])`,d))?.value?.trim()??"";
 function readAmt(d){const c=cents(val(d,"amt"));return c>0?c:0}
 const BADAMT="Enter an amount above 0, such as 450 or 1250.50.";
-function newCatBtn(d,name){const b=$(".newcat",d);if(b)b.onclick=()=>catForm(null,id=>{const c=catOf(id);b.insertAdjacentHTML("beforebegin",catTile(c,name,true));b.previousElementSibling.dispatchEvent(new Event("input",{bubbles:true}))})}
+function newCatBtn(d,name){subInit(d);const b=$(".newcat",d);if(b)b.onclick=()=>catForm(null,id=>{const c=catOf(id);b.insertAdjacentHTML("beforebegin",catTile(c,name,true));b.previousElementSibling.dispatchEvent(new Event("input",{bubbles:true}))})}
 
 // Turns a row of name buttons into a searchable dropdown. The same inputs are
 // kept: chosen ones sit above as buttons, the rest in the list, so every form reads them as before.
@@ -1076,27 +1130,33 @@ const dateBtn=v=>`<label class="dateb">${svg(P.cal)}<span data-dt></span><input 
 function dateInit(d){const i=$(".dateb input",d),t=$("[data-dt]",d),u=()=>t.textContent=validDate(i.value)?dayName(i.value):"Pick a date";i.addEventListener("input",u);i.addEventListener("click",()=>{try{i.showPicker()}catch{}});u()}
 function exForm(e,pre){
   const [a,b]=range(ui.view,ui.at),t=today(),def=ui.tab!=="exp"?t:ui.view==="day"?ui.at:a<=t&&t<=b?t:a;
-  sheet(e?"Edit expense":pre?"Add":"Add expense",`${pre?kindSeg("mine"):""}${amount(e?.amt,"Amount",e?.o)}<div class="f"><input class="in" name="note" aria-label="Note" placeholder="Add a note" maxlength="120" style="text-align:center" value="${esc(e?.note||"")}"></div><fieldset class="f"><legend class="sr">Category</legend>${catPick(e?.cat)}</fieldset>`,{
+  sheet(e?"Edit expense":pre?"Add":"Add expense",`${pre?kindSeg("mine"):""}${amount(e?.amt,"Amount",e?.o)}<div class="f"><input class="in" name="note" aria-label="Note" placeholder="Add a note" maxlength="120" style="text-align:center" value="${esc(e?.note||"")}"></div><fieldset class="f"><legend class="sr">Category</legend>${catPick(e?.cat,e?.sub)}</fieldset>`,{
     cls:"full"+(pre?.calm?" calm":""),pad:"short",foot:dateBtn(e?.date||def),ok:e?"Save":"Save",init:d=>{if(pre)kindInit(d,"mine",pre,"note");newCatBtn(d,"cat");moneyInit(d);dateInit(d)},
     del:e&&(()=>commit(()=>S.ex=S.ex.filter(x=>x.id!==e.id),"Expense deleted")),
     onOk:d=>{const m=money(d),amt=m.base,cat=val(d,"cat"),date=val(d,"date");
       if(m.err)return m.err;if(!cat)return"Pick a category.";if(!validDate(date))return"Pick a date.";
-      const n={id:e?.id||uid(),amt,cat,date,note:val(d,"note"),o:m.o};
+      const n={id:e?.id||uid(),amt,cat,sub:subVal(d,cat),date,note:val(d,"note"),o:m.o};
       commit(()=>{if(!e)keepRate(m);if(e)S.ex=S.ex.map(x=>x.id===e.id?n:x);else S.ex.push(n)},e?"Changes saved":`Added ${fmt(amt)} on ${dayName(date).replace("Today","today").replace("Yesterday","yesterday")}`)}
   });
 }
 const freeCol=()=>{const n=Array(10).fill(0);S.cats.forEach(c=>n[c.col??9]++);return n.indexOf(Math.min(...n))};
+const subUses=(cat,id)=>[...S.ex,...S.groups.flatMap(g=>[...g.ex,...(g.outs||[])])].filter(e=>e.cat===cat&&e.sub===id).length;
 function catForm(c,done){
-  sheet(c?"Edit category":"New category",`${field("Name","name",c?.name||"",'maxlength="40" data-auto')}<fieldset class="f"><legend>Icon</legend><div class="icons">${[...new Set([...(c?[c.icon]:[]),...ICONS])].map((x,i)=>`<label class="chip"><input type="radio" name="icon" value="${esc(x)}" ${(c?c.icon===x:i===0)?"checked":""}><span>${glyph(x)}</span></label>`).join("")}</div></fieldset><fieldset class="f"><legend>Colour</legend><div class="dots">${["Orange","Green","Blue","Red","Violet","Teal","Pink","Olive","Indigo","Grey"].map((n,k)=>`<label class="chip" style="--c:var(--k${k})"><input type="radio" name="col" value="${k}" aria-label="${n}" ${k===(c?.col??freeCol())?"checked":""}><span></span></label>`).join("")}</div></fieldset>`,{
+  const line=(s={id:"",name:""})=>`<div class="subl" data-id="${esc(s.id)}"><input class="in" maxlength="40" aria-label="Sub category name" placeholder="Sub category name" value="${esc(s.name)}"><button type="button" class="iconb" aria-label="Delete sub category" title="Delete">${svg(P.x)}</button></div>`;
+  sheet(c?"Edit category":"New category",`${field("Name","name",c?.name||"",'maxlength="40" data-auto')}<fieldset class="f"><legend>Sub categories <span class="muted small" style="font-weight:400">(optional)</span></legend><div class="sublist">${(c?.subs||[]).map(line).join("")}</div><button type="button" class="chipbtn addsub">+ Add sub category</button><p class="muted small subnote" role="status"></p></fieldset><fieldset class="f"><legend>Icon</legend><div class="icons">${[...new Set([...(c?[c.icon]:[]),...ICONS])].map((x,i)=>`<label class="chip"><input type="radio" name="icon" value="${esc(x)}" ${(c?c.icon===x:i===0)?"checked":""}><span>${glyph(x)}</span></label>`).join("")}</div></fieldset><fieldset class="f"><legend>Colour</legend><div class="dots">${["Orange","Green","Blue","Red","Violet","Teal","Pink","Olive","Indigo","Grey"].map((n,k)=>`<label class="chip" style="--c:var(--k${k})"><input type="radio" name="col" value="${k}" aria-label="${n}" ${k===(c?.col??freeCol())?"checked":""}><span></span></label>`).join("")}</div></fieldset>`,{
     ok:c?"Save changes":"Add category",del:c&&(()=>delCat(c)),
+    init:d=>{const box=$(".sublist",d),gone=new Set(),add=()=>{box.insertAdjacentHTML("beforeend",line());$("input",box.lastElementChild).focus()};$(".addsub",d).onclick=add;
+      box.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){e.preventDefault();add()}});
+      box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=b.parentElement;if(l.dataset.id)gone.add(l.dataset.id);l.remove();const n=c?sum([...gone].map(id=>subUses(c.id,id))):0;$(".subnote",d).textContent=n?`${n} ${n>1?"expenses stay":"expense stays"} in ${c.name}, without a sub category.`:""})},
     onOk:d=>{const name=val(d,"name"),icon=val(d,"icon"),col=+val(d,"col");if(!name)return"Enter a name.";
       if(S.cats.some(x=>x.id!==c?.id&&x.name.toLowerCase()===name.toLowerCase()))return"You already have a category with that name.";
-      const id=c?.id||uid();commit(()=>{if(c)S.cats=S.cats.map(x=>x.id===id?{id,name,icon,col}:x);else S.cats.push({id,name,icon,col})},c?"Changes saved":"Category added");done?.(id)}
+      const subs=$$(".subl",d).map(l=>({id:l.dataset.id||uid(),name:$("input",l).value.trim()})).filter(s=>s.name),names=subs.map(s=>s.name.toLowerCase());if(new Set(names).size<names.length)return"Two sub categories have the same name.";
+      const id=c?.id||uid(),ids=new Set(subs.map(s=>s.id));commit(()=>{if(c){S.cats=S.cats.map(x=>x.id===id?{id,name,icon,col,subs}:x);[...S.ex,...S.groups.flatMap(g=>[...g.ex,...(g.outs||[])])].forEach(e=>{if(e.cat===id&&e.sub&&!ids.has(e.sub))e.sub=null})}else S.cats.push({id,name,icon,col,subs})},c?"Changes saved":"Category added");done?.(id)}
   });
 }
 function delCat(c){
   if(S.cats.length===1){sheet("This is your only category","<p>Add another category before deleting this one.</p>",{ok:"Got it"});return false}
-  const n=uses(c.id),drop=to=>commit(()=>{S.ex.forEach(e=>{if(e.cat===c.id)e.cat=to});S.groups.forEach(g=>[...g.ex,...(g.outs||[]),...(g.ins||[])].forEach(e=>{if(e.cat===c.id)e.cat=to}));S.cats=S.cats.filter(x=>x.id!==c.id)},`${c.name} deleted`);
+  const n=uses(c.id),drop=to=>commit(()=>{S.ex.forEach(e=>{if(e.cat===c.id){e.cat=to;e.sub=null}});S.groups.forEach(g=>[...g.ex,...(g.outs||[]),...(g.ins||[])].forEach(e=>{if(e.cat===c.id){e.cat=to;if(e.sub)e.sub=null}}));S.cats=S.cats.filter(x=>x.id!==c.id)},`${c.name} deleted`);
   if(!n)return drop(null);
   const o=S.cats.filter(x=>x.id!==c.id),i="f"+uid();
   sheet(`Delete ${c.name}`,`<div class="f"><label for="${i}">Move its ${n} ${n>1?"expenses":"expense"} to</label><select class="in" id="${i}" name="to">${o.map((x,k)=>`<option value="${esc(x.id)}" ${k===o.length-1?"selected":""}>${esc(x.icon)} ${esc(x.name)}</option>`).join("")}</select></div>`,{ok:"Move and delete",danger:true,onOk:d=>{drop(val(d,"to"))}});
@@ -1149,7 +1209,7 @@ function gxForm(g,e,useFund,pre){
     $$("[data-p]",d).forEach(r=>{const x=r.dataset.p,i=$(".in",r);if(i)i.disabled=o[x]===undefined;$("output",r).textContent=mode==="exact"?"":sh[x]!==undefined?num(sh[x]):""});
     const df=amt-sum(v.map(x=>x||0));left.textContent=mode==="exact"&&amt?df>0?`${fm(symOf(d),df)} still to assign`:df<0?`${fm(symOf(d),-df)} too much assigned`:"All of it is assigned":"";
     const mine=$(".mine",d);const fd=on[0]===FUND;if(mine)mine.hidden=fd||o.me===undefined;$(".splitf",d).hidden=fd;$(".fundnote",d).hidden=!fd};
-  sheet(isOut?"Edit fund payment":e?"Edit shared expense":useFund?"Pay from fund":pre?"Add":"Add shared expense",`${pre?kindSeg("group")+`<div class="f"><label for="gpick">Group</label><select class="in" id="gpick" name="gpick">${S.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>`:""}${amount(e?.amt,"Amount",e?.o)}<fieldset class="f"><legend>Category</legend>${catPick(e?.cat)}</fieldset><div class="two">${field("What was it for","desc",e?.desc||"",'maxlength="120" placeholder="Dinner"')}${dateF(e?.date||date0)}</div>
+  sheet(isOut?"Edit fund payment":e?"Edit shared expense":useFund?"Pay from fund":pre?"Add":"Add shared expense",`${pre?kindSeg("group")+`<div class="f"><label for="gpick">Group</label><select class="in" id="gpick" name="gpick">${S.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>`:""}${amount(e?.amt,"Amount",e?.o)}<fieldset class="f"><legend>Category</legend>${catPick(e?.cat,e?.sub)}</fieldset><div class="two">${field("What was it for","desc",e?.desc||"",'maxlength="120" placeholder="Dinner"')}${dateF(e?.date||date0)}</div>
   <fieldset class="f"><legend>Who paid <span class="muted small" style="font-weight:400">(pick one or more)</span></legend><div class="chips">${g.fund||isOut?`<label class="chip"><input type="checkbox" name="payer" value="${FUND}" ${old[0]===FUND?"checked":""}><span>💰 Common fund</span></label>`:""}${g.members.map(m=>`<label class="chip" data-pay="${esc(m)}" ${people.includes(m)?"":"hidden"}><input type="checkbox" name="payer" value="${esc(m)}" ${old.includes(m)?"checked":""}><span>${esc(nameOf(m))}</span></label>`).join("")}</div><div class="payers">${g.members.map(m=>{const i="f"+uid();return`<div class="check"><label class="grow" for="${i}">${esc(nameOf(m))} paid</label><input class="in" id="${i}" data-q="${esc(m)}" inputmode="decimal" placeholder="0" value="${old.length>1&&e.payers[m]?plain((e.o?.payers||e.payers)[m]):""}"></div>`}).join("")}<p class="payleft small" role="status"></p></div></fieldset>
   <p class="fundnote muted small">Paid with everyone’s money, so nobody owes anyone for it.</p><fieldset class="f splitf"><legend>Split between</legend><div class="chips">${[["equal","Equally"],["exact","By amount"],["shares","By shares"]].map(([k,n])=>`<label class="chip"><input type="radio" name="mode" value="${k}" ${k===mode?"checked":""}><span>${n}</span></label>`).join("")}</div><div class="people"></div><p class="left small" role="status"></p></fieldset>
   ${g.members.includes("me")?`<div class="mine"><label class="check"><input type="checkbox" name="inc" ${e?.inc?"checked":""}><span>Count my share in my own expenses</span></label></div>`:""}`,{
@@ -1160,7 +1220,7 @@ function gxForm(g,e,useFund,pre){
     onOk:d=>{const money1=money(d),amt=money1.raw,desc=val(d,"desc"),date=val(d,"date"),cat=val(d,"cat"),o=read(d);
       if(money1.err)return money1.err;if(!cat)return"Pick a category.";if(!desc)return"Enter what it was for.";if(!validDate(date))return"Pick a date.";const on=payIds(d);if(!on.length)return"Pick who paid.";
       const store=(key,n)=>commit(()=>{if(!e)keepRate(money1);const x=groupOf(g.id),other=key==="ex"?"outs":"ex";x.outs??=[];x[other]=x[other].filter(y=>y.id!==n.id);if(x[key].some(y=>y.id===n.id))x[key]=x[key].map(y=>y.id===n.id?n:y);else x[key].push(n);if(here&&ui.gmon!=="all")ui.gmon=period(g,date)},e?"Changes saved":key==="outs"?"Paid from the fund":"Shared expense added");
-      if(on[0]===FUND){store("outs",{id:e?.id||uid(),desc,amt:money1.base,date,cat,o:money1.o});return}
+      if(on[0]===FUND){store("outs",{id:e?.id||uid(),desc,amt:money1.base,date,cat,sub:subVal(d,cat),o:money1.o});return}
       let payers={[on[0]]:amt};
       if(on.length>1){payers=payRead(d);const v=Object.values(payers);if(v.some(Number.isNaN))return"Check what each person paid. Use numbers only.";const zero=on.find(k=>!payers[k]);if(zero)return`Enter how much ${nameOf(zero)} paid, or unselect that name.`;
         const pd=amt-sum(v);if(pd)return`What each person paid must add up to ${fm(symOf(d),amt)}. ${fm(symOf(d),Math.abs(pd))} ${pd>0?"is still to enter":"is too much"}.`}
@@ -1170,7 +1230,7 @@ function gxForm(g,e,useFund,pre){
       if(!Object.keys(o).length)return"Enter how much each person owes.";
       if(mode==="exact"){const df=amt-sum(Object.values(o));if(df)return`The amounts must add up to ${fm(symOf(d),amt)}. ${fm(symOf(d),Math.abs(df))} ${df>0?"is still to assign":"is too much"}.`}
       const inc=!!(o.me&&$("[name=inc]",d)?.checked);
-      const n={id:e?.id||uid(),desc,amt:money1.base,date,payers:convert(money1,payers),mode,split:mode==="exact"?convert(money1,o):o,cat,inc,o:money1.o&&{...money1.o,payers,...(mode==="exact"?{split:o}:{})}};
+      const n={id:e?.id||uid(),desc,amt:money1.base,date,payers:convert(money1,payers),mode,split:mode==="exact"?convert(money1,o):o,cat,sub:subVal(d,cat),inc,o:money1.o&&{...money1.o,payers,...(mode==="exact"?{split:o}:{})}};
       store("ex",n)}});
 }
 function peopleForm(g,mon){
@@ -1191,7 +1251,7 @@ function inForm(g,p,from){
   const who0=p?.from||from||people.find(m=>!(g.ins||[]).some(x=>x.from===m&&(!g.monthly||x.mon===mon0)))||people[0],prev=p||last(who0),i="f"+uid(),j="f"+uid(),months=[...new Set([...Array.from({length:15},(_,n)=>stepMonth(cur,n-12)),mon0])].sort();
   sheet(p?"Edit fund money":"Add money to the fund",`<div class="f"><label for="${i}">Who paid</label><select class="in" id="${i}" name="from">${people.map(m=>`<option value="${esc(m)}" ${m===who0?"selected":""}>${esc(nameOf(m))}</option>`).join("")}</select></div>${amount(prev?.amt,"Amount",prev?.o)}${p?"":'<p class="muted small" data-hint></p>'}
   ${g.monthly?`<div class="${startDay(g)===1?"two":"opts"}"><div class="f"><label for="${j}">For month</label><select class="in" id="${j}" name="mon">${months.map(m=>`<option value="${m}" ${m===mon0?"selected":""}>${esc(monthName(g,m,true))}</option>`).join("")}</select></div>${dateF(p?.date||today())}</div>`:dateF(p?.date||today())}
-  <div class="mine f"><label class="check"><input type="checkbox" name="inc" ${p?.inc?"checked":""}><span>Count this in my own expenses</span></label><div class="minecat" role="group" aria-label="Category">${catPick(p?.inc?p.cat:S.cats.find(c=>c.name==="Rent")?.id||S.cats[0].id)}</div></div>`,{ok:p?"Save changes":"Add money",
+  <div class="mine f"><label class="check"><input type="checkbox" name="inc" ${p?.inc?"checked":""}><span>Count this in my own expenses</span></label><div class="minecat" role="group" aria-label="Category">${catPick(p?.inc?p.cat:S.cats.find(c=>c.name==="Rent")?.id||S.cats[0].id,"",false)}</div></div>`,{ok:p?"Save changes":"Add money",
     del:p&&(()=>commit(()=>{const x=groupOf(g.id);x.ins=x.ins.filter(y=>y.id!==p.id)},"Fund money deleted")),
     init:d=>{moneyInit(d);newCatBtn(d,"cat");let typed=false;const upd=()=>{const me=val(d,"from")==="me";$(".mine",d).hidden=!me;$(".minecat",d).hidden=!$("[name=inc]",d).checked;const n=$("[data-hint]",d);if(n)n.textContent=!typed&&last(val(d,"from"))?"Same as last time. Change it if they paid a different amount.":""};
       d.addEventListener("input",e=>{if(["amt","cur","rate"].includes(e.target.name))typed=true;if(e.target.name==="mon"){const f=$("[name=from]",d),was=f.value,l=inFor(e.target.value);f.innerHTML=l.map(m=>`<option value="${esc(m)}">${esc(nameOf(m))}</option>`).join("");f.value=l.includes(was)?was:l[0]||"";if(f.value!==was){f.dispatchEvent(new Event("input",{bubbles:true}));return}}if(e.target.name==="from"&&!p&&!typed){const x=last(e.target.value);$("[name=amt]",d).value=x?plain(x.o?x.o.amt:x.amt):"";const c=$("[name=cur]",d);if(c.value!==(x?.o?.cur||"")&&c.options&&[...c.options].some(k=>k.value===(x?.o?.cur||""))){c.value=x?.o?.cur||"";c.dispatchEvent(new Event("input",{bubbles:true}));typed=false}}upd()});upd()},
@@ -1218,7 +1278,7 @@ function loanOffForm(p){
   sheet("Move to my expenses",`<p class="muted">Use this when ${esc(p.name)} will not pay it back. It leaves the loan and counts as money you spent.</p>${amount(net)}<fieldset class="f"><legend>Category</legend>${catPick(S.cats.find(c=>c.name==="Other")?.id)}</fieldset>${dateF(today())}`,{ok:"Move to my expenses",
     init:d=>{moneyInit(d);newCatBtn(d,"cat")},
     onOk:d=>{const m=money(d),cat=val(d,"cat"),date=val(d,"date");if(m.err)return m.err;if(m.base>net)return`${p.name} owes you ${fmt(net)}, so enter that or less.`;if(!cat)return"Pick a category.";if(!validDate(date))return"Pick a date.";
-      commit(()=>{S.ex.push({id:uid(),amt:m.base,cat,date,note:`Money given to ${p.name}`.slice(0,120),o:m.o});S.loans.push({id:uid(),who:p.id,dir:"got",amt:m.base,date,note:"",due:null,off:true,o:m.o})},"Moved to your expenses")}});
+      commit(()=>{S.ex.push({id:uid(),amt:m.base,cat,sub:subVal(d,cat),date,note:`Money given to ${p.name}`.slice(0,120),o:m.o});S.loans.push({id:uid(),who:p.id,dir:"got",amt:m.base,date,note:"",due:null,off:true,o:m.o})},"Moved to your expenses")}});
 }
 function loanText(p){
   const x=loansOf(p.id),me=nameOf("me"),day=d=>dt(d,{day:"numeric",month:"short",year:"numeric"});
@@ -1337,8 +1397,8 @@ function pdfSheet(g,mon){
 const GKIND="k-spender-group", entries=g=>["ex","pays","ins","outs"].flatMap(k=>(g[k]||[]).map(e=>e.id));
 // Holds this group only: its people, entries and the categories they use. Nothing else from the app goes in.
 function groupFile(g){
-  const used=new Set([...g.ex,...g.outs,...g.ins].map(e=>e.cat)),cats=S.cats.filter(c=>used.has(c.id));
-  return JSON.stringify({kind:GKIND,v:1,made:today(),cur:S.cur,cats:cats.length?cats:S.cats.slice(0,1),people:S.people.filter(p=>g.members.includes(p.id)),group:g});
+  const used=new Set([...g.ex,...g.outs,...g.ins].map(e=>e.cat)),us=new Set([...g.ex,...g.outs].map(e=>e.sub).filter(Boolean)),cats=S.cats.filter(c=>used.has(c.id)).map(c=>({...c,subs:c.subs.filter(s=>us.has(s.id))}));
+  return JSON.stringify({kind:GKIND,v:1,made:today(),cur:S.cur,cats:cats.length?cats:S.cats.slice(0,1).map(c=>({...c,subs:[]})),people:S.people.filter(p=>g.members.includes(p.id)),group:g});
 }
 function saveGroup(g){saveFile(`k-spender-group-${(g.name.replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"")||"group").slice(0,40)}-${today()}.json`,groupFile(g),"application/json").then(k=>toast(SAVED[k].replace("%","The group file")))}
 function importGroup(o){
@@ -1359,11 +1419,12 @@ function importGroup(o){
       const pm={},used=new Set(["me"]);if(iam!=="-")pm[iam]="me";
       const pool=[...S.people].sort((a,b)=>!!have?.members.includes(b.id)-!!have?.members.includes(a.id));
       people.forEach(p=>{if(pm[p.id])return;let q=pool.find(x=>!used.has(x.id)&&low(x.name)===low(p.name));if(!q){q={id:uid(),name:p.name};S.people.push(q)}used.add(q.id);pm[p.id]=q.id});
-      const cm={};r.cats.forEach(c=>{let q=S.cats.find(x=>low(x.name)===low(c.name));if(!q){q={...c,id:uid()};S.cats.push(q)}cm[c.id]=q.id});
+      const cm={},sm={};r.cats.forEach(c=>{let q=S.cats.find(x=>low(x.name)===low(c.name));if(!q){q={...c,id:uid(),subs:[]};S.cats.push(q)}cm[c.id]=q.id;
+        c.subs.forEach(s=>{let z=q.subs.find(x=>low(x.name)===low(s.name));if(!z){z={id:uid(),name:s.name};q.subs=[...q.subs,z]}sm[c.id+"/"+s.id]=z.id})});const sf=e=>sm[e.cat+"/"+e.sub]||null;
       const keys=x=>x&&Object.fromEntries(Object.entries(x).map(([k,v])=>[pm[k],v])),orig=x=>x&&{...x,...(x.payers?{payers:keys(x.payers)}:{}),...(x.split?{split:keys(x.split)}:{})},self=iam==="me";
       const x={...g,pin:false,members:g.members.map(m=>pm[m]),left:g.left.map(m=>pm[m]),who:keys(g.who||{}),
-        ex:g.ex.map(e=>({...e,payers:keys(e.payers),split:keys(e.split),cat:cm[e.cat],inc:self&&e.inc,o:orig(e.o)})),
-        pays:g.pays.map(p=>({...p,from:pm[p.from],to:pm[p.to]})),outs:g.outs.map(p=>({...p,cat:cm[p.cat]})),ins:g.ins.map(p=>({...p,from:pm[p.from],cat:cm[p.cat],inc:self&&p.inc}))};
+        ex:g.ex.map(e=>({...e,payers:keys(e.payers),split:keys(e.split),cat:cm[e.cat],sub:sf(e),inc:self&&e.inc,o:orig(e.o)})),
+        pays:g.pays.map(p=>({...p,from:pm[p.from],to:pm[p.to]})),outs:g.outs.map(p=>({...p,cat:cm[p.cat],sub:sf(p)})),ins:g.ins.map(p=>({...p,from:pm[p.from],cat:cm[p.cat],inc:self&&p.inc}))};
       if(mode==="new")S.groups.push(x);
       else if(mode==="both"){x.id=id=uid();x.name=(g.name.slice(0,53)+" (copy)");S.groups.push(x)}
       else if(mode==="replace"){for(const k of["ex","ins"])x[k].forEach(e=>{const m=have[k].find(q=>q.id===e.id);if(m)e.inc=m.inc&&(k==="ex"||e.from==="me")});x.pin=have.pin;S.groups[S.groups.indexOf(have)]=x}
@@ -1397,8 +1458,9 @@ let tt;function toast(m,undo){const t=$("#toast");t.innerHTML=`<span>${esc(m)}</
 
 function sample(){
   const s=fresh();s.sample=true;let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,t=today();
+  const sb=(id,l)=>{const c=s.cats.find(x=>x.id===id);if(c)c.subs=l.map((name,i)=>({id:id+"s"+i,name}))},SB={"Lunch":"c0s0","Kottu":"c0s1","Rice and curry":"c0s0","Tea and short eats":"c0s2","Bus":"c2s0","Tuk":"c2s1"};sb("c0",["Lunch","Dinner","Snacks"]);sb("c2",["Bus","Taxi"]);
   const pick=[["c0",35000,140000,.8,["Lunch","Kottu","Rice and curry","Tea and short eats"]],["c1",150000,650000,.22,["Supermarket","Vegetables"]],["c2",10000,60000,.5,["Bus","Tuk"]],["c3",250000,600000,.1,["Petrol"]],["c7",200000,900000,.06,["Clothes"]],["c8",100000,350000,.08,["Movie","Outing"]],["c6",80000,300000,.05,["Pharmacy"]]];
-  for(let i=400;i>=0;i--){const d=addD(t,-i);pick.forEach(([c,a,b,p,n])=>{if(rnd()<p)s.ex.push({id:uid(),amt:Math.round((a+rnd()*(b-a))/1000)*1000,cat:c,date:d,note:n[Math.floor(rnd()*n.length)]})});
+  for(let i=400;i>=0;i--){const d=addD(t,-i);pick.forEach(([c,a,b,p,n])=>{if(rnd()>=p)return;const amt=Math.round((a+rnd()*(b-a))/1000)*1000,note=n[Math.floor(rnd()*n.length)];s.ex.push({id:uid(),amt,cat:c,sub:SB[note]||null,date:d,note})});
     if(d.endsWith("-01"))s.ex.push({id:uid(),amt:3500000,cat:"c5",date:d,note:"Rent"});if(d.endsWith("-10"))s.ex.push({id:uid(),amt:640000+Math.round(rnd()*200)*1000,cat:"c4",date:d,note:"Electricity and phone"})}
   s.people.push({id:"p1",name:"Nimal"},{id:"p2",name:"Kasun"},{id:"p3",name:"Sachini"});
   const all={me:1,p1:1,p2:1,p3:1};
@@ -1435,10 +1497,13 @@ const A={
   // Opening a month or a day remembers where I came from, for the Back button.
   drill:b=>{const from=ui.tab==="exp"?ui.view:"month";if(ui.tab!=="exp"){ui.tab="exp";ui.mode="list";ui.cat=null;ui.trail=[]}if(from!==b.to)ui.trail.push(from);if(from!==b.to&&b.to==="day")ui.mode="list";ui.at=b.at;ui.view=b.to;render();scrollTo(0,0);move("next")},
   up:()=>{ui.view=ui.trail.pop()||"month";render();scrollTo(0,0);move("prev")},
-  filter:b=>{ui.cat=ui.cat===b.id?null:b.id||null;render()},
-  exMode:b=>{ui.mode=b.id;if(b.id==="cat")ui.cat=null;render()},
-  catIn:b=>{ui.cat=b.id;ui.mode="list";render();scrollTo(0,0);move("next")},
-  exGo:b=>{Object.assign(ui,{tab:"exp",view:"month",at:today(),cat:b.id||null,mode:b.mode||"list",trail:[],q:null});go()}, catGo:b=>A.exGo({id:b.id}),
+  // The cross on the "Only" button steps back once: sub category, then category.
+  filter:b=>{if(!b.id&&ui.sub)ui.sub=null;else{ui.cat=ui.cat===b.id?null:b.id||null;ui.sub=null}render()},
+  exMode:b=>{if(b.id==="cat"){if(ui.mode==="cat"||!ui.cat||!catOf(ui.cat).subs?.length)ui.cat=null;ui.sub=null}ui.mode=b.id;render()},
+  // A category opens its sub categories if it has any here, otherwise its expenses.
+  catIn:b=>{ui.cat=b.id;ui.sub=null;ui.mode=within(allEx(),range(ui.view,ui.at)).some(e=>e.cat===b.id&&e.sub)?"cat":"list";render();scrollTo(0,0);move("next")},
+  subIn:b=>{ui.sub=b.id;ui.mode="list";render();scrollTo(0,0);move("next")},
+  exGo:b=>{Object.assign(ui,{tab:"exp",view:"month",at:today(),cat:b.id||null,sub:null,mode:b.mode||"list",trail:[],q:null});go()}, catGo:b=>A.exGo({id:b.id}),
   find:()=>{ui.q=ui.q===null?"":null;go();$("#find")?.focus()},
   addEx:()=>exForm(), editEx:b=>exForm(S.ex.find(e=>e.id===b.id)),
   addCat:()=>catForm(), editCat:b=>catForm(S.cats.find(c=>c.id===b.id)),
@@ -1468,7 +1533,7 @@ const A={
   install:async()=>{const e=installEvt;if(!e)return;try{window.goatcounter?.count?.({path:"k-spender-install",title:"K-Spender: tapped Install app",event:true})}catch{}installEvt=null;await e.prompt();render()},
   backup:()=>{saveFile(`k-spender-backup-${today()}.json`,JSON.stringify(S),"application/json").then(k=>toast(SAVED[k].replace("%","The backup")))},
   restore:()=>$("#file").click(),
-  csv:()=>{const q=x=>{x=String(x);if(/^[=+\-@\t]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};saveFile(`k-spender-expenses-${today()}.csv`,"\uFEFF"+["Date,Category,Note,Amount,Group,Original amount,Original currency,Exchange rate",...allEx().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,q(catOf(e.cat).name),q(e.note),(e.amt/100).toFixed(2),q(e.gname||""),e.o?(e.o.amt/100).toFixed(2):"",q(e.o?.cur||""),e.o?.rate||""].join(","))].join("\r\n"),"text/csv").then(k=>toast(SAVED[k].replace("%","The export")))},
+  csv:()=>{const q=x=>{x=String(x);if(/^[=+\-@\t]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};saveFile(`k-spender-expenses-${today()}.csv`,"\uFEFF"+["Date,Category,Sub category,Note,Amount,Group,Original amount,Original currency,Exchange rate",...allEx().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,q(catOf(e.cat).name),q(subName(e)),q(e.note),(e.amt/100).toFixed(2),q(e.gname||""),e.o?(e.o.amt/100).toFixed(2):"",q(e.o?.cur||""),e.o?.rate||""].join(","))].join("\r\n"),"text/csv").then(k=>toast(SAVED[k].replace("%","The export")))},
   wipe:()=>ask("Delete all data?","Every expense, category, friend, group and loan on this device will be deleted. Save a backup first if you may want it later.","Delete everything",()=>{ui.group=null;commit(()=>S=fresh(),"All data deleted")})
 };
 document.addEventListener("click",e=>{const m=e.target.closest("[data-more]");if(m)m.closest(".cats").classList.add("all")});
